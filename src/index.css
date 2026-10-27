@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-black: #0A0506;
+  --color-burgundy-deep: #3B0A17;
+  --color-burgundy: #5E1226;
+  --color-burgundy-bright: #7A1A33;
+  --color-gold: #D4AF37;
+  --color-gold-light: #E8CB7A;
+  --color-gold-dark: #B08A25;
+  --color-text-cream: #F4EBDD;
+  --color-text-muted: #CDBBA8;
+  --color-text-legal: #B9A794;
+  --color-status-success: #7FE0A8;
+  --color-status-danger: #E7A3A3;
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: #0A0506;
+    color: #F4EBDD;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-serif, .font-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+/* Glassmorphism Specification */
+.glass-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(232, 203, 122, 0.22);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+}
+
+.glass-pill {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(232, 203, 122, 0.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+.glass-surface {
+  background: linear-gradient(135deg, rgba(30, 8, 15, 0.70), rgba(10, 5, 6, 0.85));
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(232, 203, 122, 0.22);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* Primary Gold Gradient Button */
+.btn-gold {
+  background: linear-gradient(135deg, #EFD78A, #D4AF37 55%, #B08A25);
+  color: #1A0A0F;
+  font-weight: 700;
+  border-radius: 9999px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.25);
+}
+
+.btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 30px rgba(212, 175, 55, 0.40);
+  filter: brightness(1.05);
+}
+
+.btn-gold:active {
+  transform: translateY(0);
+}
+
+/* Secondary Glass Button */
+.btn-glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(232, 203, 122, 0.45);
+  color: #F4EBDD;
+  font-weight: 600;
+  border-radius: 9999px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.btn-glass:hover {
+  border-color: rgba(232, 203, 122, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06));
+  transform: translateY(-1px);
+}
+
+.btn-glass:active {
+  transform: translateY(0);
+}
+
+/* Eyebrow Label */
+.eyebrow-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #D4AF37;
+  font-weight: 700;
+}
+
+/* Stock Status Pills */
+.stock-pill-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(127, 224, 168, 0.12);
+  color: #7FE0A8;
+  border: 1px solid rgba(127, 224, 168, 0.35);
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.stock-pill-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(231, 163, 163, 0.12);
+  color: #E7A3A3;
+  border: 1px solid rgba(231, 163, 163, 0.35);
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Swatch circle with 44px tap target */
+.swatch-target {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.swatch-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: all 0.2s ease;
+}
+
+.swatch-circle.active {
+  box-shadow: 0 0 0 2px #0A0506, 0 0 0 4px #D4AF37;
+}
+
+/* Gold Ring Outline */
+.gold-focus {
+  outline: none;
+}
+.gold-focus:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
+}
+
+/* Custom dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0506;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3B0A17;
+  border-radius: 9999px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5E1226;
+}
