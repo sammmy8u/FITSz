@@ -101,8 +101,8 @@ export const HomePage: React.FC = () => {
             {/* Eyebrow Chip */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill border-[#D4AF37]/35 text-[#D4AF37] shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#D4AF37] shrink-0" />
-              <span className="eyebrow-label text-[11px] sm:text-xs">
-                Nigeria's fashion marketplace
+              <span className="eyebrow-label italic text-left text-[11px] leading-[26px]">
+                Global fashion marketplace
               </span>
             </div>
 
