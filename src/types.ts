@@ -141,6 +141,21 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface CartCheckoutDetails {
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone: string;
+  deliveryState: string;
+  deliveryAddress: string;
+  paymentMethod: 'bank_transfer' | 'paystack' | 'pay_on_delivery';
+  notes?: string;
+}
+
+export interface CartCheckoutResult {
+  created: OrderOrInquiry[];
+  failed: { item: CartItem; message: string }[];
+}
+
 export interface FilterState {
   search: string;
   categories: ProductCategory[];

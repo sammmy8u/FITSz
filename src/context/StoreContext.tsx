@@ -3,6 +3,8 @@ import confetti from 'canvas-confetti';
 import {
   Brand,
   CartItem,
+  CartCheckoutDetails,
+  CartCheckoutResult,
   FilterState,
   OrderMessage,
   OrderOrInquiry,
@@ -152,7 +154,8 @@ interface StoreContextType {
 
   // Orders & Messaging
   orders: OrderOrInquiry[];
-  createOrderOrInquiry: (data: Omit<OrderOrInquiry, 'id' | 'referenceCode' | 'created_at' | 'updated_at' | 'messages'>, initialMessage?: string) => Promise<OrderOrInquiry>;
+  createOrderOrInquiry: (data: Omit<OrderOrInquiry, 'id' | 'referenceCode' | 'created_at' | 'updated_at' | 'messages'>, initialMessage?: string, opts?: { silent?: boolean }) => Promise<OrderOrInquiry>;
+  checkoutCart: (details: CartCheckoutDetails) => Promise<CartCheckoutResult>;
   updateOrderStatus: (orderId: string, newStatus: OrderStatus) => Promise<void>;
   sendOrderMessage: (orderId: string, content: string) => Promise<void>;
   activeOrderThread: OrderOrInquiry | null;
@@ -296,10 +299,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // SHARED HELPERS
   // ----------------------------------------------------
   // Show the real error to the person and stop. Nothing pretends to have worked.
-  const fail = (title: string, err: any): never => {
+  const describeError = (err: any): string => {
     let message: string = err?.message || String(err);
     if (err?.code === 'PGRST116') message = 'That change was not saved. You may not have permission, or it no longer exists.';
     if (err?.code === '42501') message = 'You do not have permission to do that.';
+    if (err?.code === '23503') message = 'This piece is no longer available from the brand.';
+    return message;
+  };
+  const fail = (title: string, err: any): never => {
+    const message = describeError(err);
     addNotification(title, message, 'error');
     throw new Error(message);
   };
@@ -987,8 +995,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // ----------------------------------------------------
   const createOrderOrInquiry = async (
     data: Omit<OrderOrInquiry, 'id' | 'referenceCode' | 'created_at' | 'updated_at' | 'messages'>,
-    initialMessage?: string
+    initialMessage?: string,
+    opts?: { silent?: boolean }
   ): Promise<OrderOrInquiry> => {
+    // silent = used by the bag checkout, which shows one summary instead of a toast and confetti per piece
+    const silent = !!opts?.silent;
+    const bail = (title: string, err: any): never => {
+      if (silent) throw new Error(describeError(err));
+      return fail(title, err);
+    };
     const referenceCode = `FITZ-NG-${Math.random().toString(16).slice(2, 10).toUpperCase()}`;
     const sentTitle = data.type === 'order' ? 'Order Request Dispatched! 🛍️' : 'Inquiry Sent to Brand! 💬';
 
@@ -1005,13 +1020,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updated_at: new Date().toISOString(),
       };
       setOrders((prev) => [demo, ...prev]);
-      addNotification(sentTitle, `Reference: ${referenceCode} sent to ${data.brandName}'s inbox.`, 'order');
-      triggerConfetti();
+      if (!silent) {
+        addNotification(sentTitle, `Reference: ${referenceCode} sent to ${data.brandName}'s inbox.`, 'order');
+        triggerConfetti();
+      }
       return demo;
     }
 
     if (!currentUser) {
-      return fail('Sign in first', new Error('Please sign in to send your order or message.'));
+      return bail('Sign in first', new Error('Please sign in to send your order or message.'));
     }
 
     // The database re-checks price, brand and buyer from the product itself, so nothing here can be tampered with.
@@ -1023,7 +1040,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .select()
       .single();
     if (orderError || !insertedOrder) {
-      return fail('Could not send', orderError || new Error('Your request was not saved. Please try again.'));
+      return bail('Could not send', orderError || new Error('Your request was not saved. Please try again.'));
     }
 
     const finalOrder = mapOrderFromDB(insertedOrder, []);
@@ -1041,9 +1058,82 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       else console.warn('Order saved but first message failed:', msgError?.message);
     }
     setOrders((prev) => (prev.some((o) => o.id === finalOrder.id) ? prev : [finalOrder, ...prev]));
-    addNotification(sentTitle, `Reference: ${finalOrder.referenceCode} sent to ${finalOrder.brandName}'s inbox.`, 'order');
-    triggerConfetti();
+    if (!silent) {
+      addNotification(sentTitle, `Reference: ${finalOrder.referenceCode} sent to ${finalOrder.brandName}'s inbox.`, 'order');
+      triggerConfetti();
+    }
     return finalOrder;
+  };
+
+  // Places one order per bag line (each goes to its own brand), removes the ones that went through,
+  // and leaves any that failed in the bag so nothing is lost or doubled on retry.
+  const checkoutCart = async (details: CartCheckoutDetails): Promise<CartCheckoutResult> => {
+    const created: OrderOrInquiry[] = [];
+    const failed: { item: CartItem; message: string }[] = [];
+
+    if (isSupabaseConfigured && !currentUser) {
+      return fail('Sign in first', new Error('Please sign in to place your order.'));
+    }
+
+    for (const item of cart) {
+      const live = products.find((p) => p.id === item.product.id);
+      const product = live || item.product;
+      if (isSupabaseConfigured && dataReady && !live) {
+        failed.push({ item, message: 'This piece is no longer available.' });
+        continue;
+      }
+      if (product.stock_status === 'sold_out') {
+        failed.push({ item, message: 'This piece is sold out.' });
+        continue;
+      }
+      try {
+        const order = await createOrderOrInquiry(
+          {
+            type: 'order',
+            buyerId: currentUser?.id || 'demo',
+            buyerName: details.buyerName,
+            buyerEmail: details.buyerEmail,
+            buyerPhone: details.buyerPhone,
+            vendorId: null, // the database fills in the brand owner from the product
+            brandId: product.brandId,
+            brandName: product.brandName,
+            productId: product.id,
+            productTitle: product.title,
+            productImage: product.images[0],
+            productPrice: product.price,
+            selectedSize: item.selectedSize,
+            selectedColor: item.selectedColor.name,
+            quantity: item.quantity,
+            totalAmount: product.price * item.quantity,
+            deliveryState: details.deliveryState,
+            deliveryAddress: details.deliveryAddress,
+            paymentMethod: details.paymentMethod,
+            status: 'pending',
+            notes: details.notes || undefined,
+          },
+          `Hello ${product.brandName}! I have ordered ${item.quantity}x ${product.title} in Size ${item.selectedSize} (${item.selectedColor.name}) as part of a bag with pieces from other brands. Delivery to ${details.deliveryState}. Looking forward to dispatch confirmation!`,
+          { silent: true }
+        );
+        created.push(order);
+        setCart((prev) => prev.filter((c) => c.id !== item.id));
+      } catch (err: any) {
+        failed.push({ item, message: err?.message || 'Could not send this order.' });
+      }
+    }
+
+    if (created.length > 0) {
+      const brandCount = new Set(created.map((o) => o.brandId)).size;
+      addNotification(
+        'Orders Dispatched! 🛍️',
+        `${created.length} piece${created.length === 1 ? '' : 's'} sent to ${brandCount} brand${brandCount === 1 ? '' : 's'}.`,
+        'order'
+      );
+      triggerConfetti();
+    }
+    if (failed.length > 0) {
+      addNotification('Some pieces were not ordered', `${failed.length} piece${failed.length === 1 ? '' : 's'} stayed in your bag. Open it to see why.`, 'error');
+    }
+    return { created, failed };
   };
 
   const updateOrderStatus = async (orderId: string, newStatus: OrderStatus) => {
@@ -1179,7 +1269,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return [...prev, { id: cartItemId, product, selectedSize: size, selectedColor: color, quantity }];
     });
     setIsCartOpen(true);
-    addNotification('Added to Bag', `${product.title} (${size}) added.`, 'success');
+    addNotification('Added to Bag', `${product.title} (${size}) from ${product.brandName} added.`, 'success');
   };
 
   const removeFromCart = (cartItemId: string) => {
@@ -1274,6 +1364,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         adminSetUserRole,
         orders,
         createOrderOrInquiry,
+        checkoutCart,
         updateOrderStatus,
         sendOrderMessage,
         activeOrderThread,
