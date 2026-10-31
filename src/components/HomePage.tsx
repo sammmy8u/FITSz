@@ -13,6 +13,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { ProductCategory, Product, Brand } from '../types';
 import { VerifiedBadge } from './VerifiedBadge';
+import { WhyShopSection } from './WhyShopSection';
 
 const CATEGORIES_LIST: ProductCategory[] = [
   'Polo Shirts',
@@ -510,7 +511,10 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. HOW IT WORKS */}
+      {/* 5. WHY SHOP AT FITSZ */}
+      <WhyShopSection />
+
+      {/* 6. HOW IT WORKS */}
       <section
         id="how-it-works-section"
         className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6"
