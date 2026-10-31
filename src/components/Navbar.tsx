@@ -16,6 +16,9 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { FitszLogo } from './FitszLogo';
+import { Brand } from '../types';
+
+const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export const Navbar: React.FC = () => {
   const {
@@ -28,6 +31,8 @@ export const Navbar: React.FC = () => {
     setActiveView,
     filters,
     setFilters,
+    brands,
+    setSelectedBrand,
     cart,
     isAdmin,
   } = useStore();
@@ -66,8 +71,34 @@ export const Navbar: React.FC = () => {
     }
   }, [searchOpen]);
 
+  // Brands whose name matches what the shopper is typing
+  const typed = searchQuery.trim();
+  const brandMatches: Brand[] =
+    norm(typed).length >= 2
+      ? (brands || [])
+          .filter((b) => !b.suspended && norm(b.name).includes(norm(typed)))
+          .slice(0, 4)
+      : [];
+
+  // Searching or tapping a brand opens that brand's own shop (the clothes rail)
+  const openBrandShop = (brand: Brand) => {
+    setFilters((prev) => ({ ...prev, search: '' }));
+    setSelectedBrand(brand);
+    setActiveView('brands');
+    setSearchQuery('');
+    setSearchOpen(false);
+  };
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const exact = brandMatches.find((b) => norm(b.name) === norm(typed));
+    const onlyOne =
+      brandMatches.length === 1 && norm(typed).length >= 4 ? brandMatches[0] : undefined;
+    const hit = exact || onlyOne;
+    if (hit) {
+      openBrandShop(hit);
+      return;
+    }
     setFilters((prev) => ({ ...prev, search: searchQuery }));
     if (activeView !== 'catalog' && activeView !== 'marketplace') {
       setActiveView('catalog');
@@ -369,6 +400,45 @@ export const Navbar: React.FC = () => {
               Search
             </button>
           </form>
+
+          {/* Brand shops that match what is being typed */}
+          {brandMatches.length > 0 && (
+            <div className="mt-2 glass-card p-2 border-[#D4AF37]/30 shadow-2xl space-y-0.5">
+              <div className="eyebrow-label text-[10px] px-3 pt-1.5 pb-1">Brand shops</div>
+              {brandMatches.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => openBrandShop(b)}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 transition-colors text-left"
+                >
+                  <span className="w-8 h-8 rounded-full border border-[#D4AF37]/60 overflow-hidden bg-[#1E080F] flex items-center justify-center shrink-0">
+                    {b.logoUrl ? (
+                      <img
+                        src={b.logoUrl}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-serif font-bold text-[#D4AF37] text-[11px]">
+                        {b.name.slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-semibold text-[#F4EBDD] truncate">
+                      {b.name}
+                    </span>
+                    <span className="block text-[11px] text-[#CDBBA8] truncate">
+                      Open their shop
+                    </span>
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

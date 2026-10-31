@@ -36,6 +36,7 @@ export const HomePage: React.FC = () => {
     brands,
     setFilters,
     setActiveView,
+    setSelectedBrand,
     setSelectedProduct,
     setIsOrderModalOpen,
     openAuthModal,
@@ -102,8 +103,8 @@ export const HomePage: React.FC = () => {
             {/* Eyebrow Chip */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill border-[#D4AF37]/35 text-[#D4AF37] shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#D4AF37] shrink-0" />
-              <span className="eyebrow-label italic text-left text-[11px] leading-[26px]">
-                Global fashion marketplace
+              <span className="eyebrow-label text-[11px] sm:text-xs">
+                Nigeria's fashion marketplace
               </span>
             </div>
 
@@ -407,8 +408,9 @@ export const HomePage: React.FC = () => {
                   <div className="pt-4 border-t border-white/10">
                     <button
                       onClick={() => {
-                        setFilters((prev) => ({ ...prev, brandIds: [brand.id] }));
-                        setActiveView('catalog');
+                        // Step into the brand's own shop (clothes rail), not the mixed catalog
+                        setSelectedBrand(brand);
+                        setActiveView('brands');
                       }}
                       className="text-xs font-bold text-[#D4AF37] hover:text-[#E8CB7A] inline-flex items-center gap-1.5 transition-colors group/btn"
                     >

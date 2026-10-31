@@ -407,6 +407,30 @@ export const BuyerCatalog: React.FC = () => {
             </div>
           )}
 
+          {/* One brand filtered: offer that brand's own shop (clothes rail) */}
+          {filters?.brandIds?.length === 1 &&
+            (() => {
+              const only = brands.find((b) => b.id === filters.brandIds[0]);
+              if (!only) return null;
+              return (
+                <div className="glass-card p-4 rounded-2xl border-[#D4AF37]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-xs text-[#CDBBA8]">
+                    You are looking at <span className="font-bold text-[#F4EBDD]">{only.name}</span>{' '}
+                    only. Step into their shop to browse the full rail.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSelectedBrand(only);
+                      setActiveView('brands');
+                    }}
+                    className="btn-gold px-5 py-2 text-xs font-bold min-h-[40px] whitespace-nowrap"
+                  >
+                    Open {only.name} shop
+                  </button>
+                </div>
+              );
+            })()}
+
           {/* Product Grid: 2 columns on mobile, 3 columns on desktop */}
           {filteredProducts.length === 0 ? (
             <div className="glass-card p-12 text-center rounded-[32px] border-[#D4AF37]/25 space-y-4">

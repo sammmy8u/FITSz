@@ -14,6 +14,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { Brand } from '../types';
 import { VerifiedBadge } from './VerifiedBadge';
+import { BrandRail } from './BrandRail';
 
 export const BrandDirectory: React.FC = () => {
   const {
@@ -27,6 +28,8 @@ export const BrandDirectory: React.FC = () => {
 
   const [tierFilter, setTierFilter] = useState<'all' | 'established' | 'upcoming' | 'atelier'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  // Inside a brand's shop, pieces hang on a clothes rail by default; shoppers can switch to a grid
+  const [shopView, setShopView] = useState<'rail' | 'grid'>('rail');
 
   // If a brand is selected, display that brand's detail page
   if (selectedBrand) {
@@ -137,18 +140,44 @@ export const BrandDirectory: React.FC = () => {
           </div>
         </div>
 
-        {/* Brand's Product Grid */}
+        {/* Brand's shop: clothes rail (default) or grid */}
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#F4EBDD]">
               Drops by {selectedBrand.name} ({brandProducts.length})
             </h2>
+
+            {brandProducts.length > 0 && (
+              <div
+                role="group"
+                aria-label="Shop view"
+                className="glass-pill p-1 inline-flex items-center gap-1 shrink-0"
+              >
+                {(['rail', 'grid'] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setShopView(v)}
+                    aria-pressed={shopView === v}
+                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all min-h-[32px] ${
+                      shopView === v
+                        ? 'bg-gradient-to-r from-[#EFD78A] via-[#D4AF37] to-[#B08A25] text-[#1A0A0F]'
+                        : 'text-[#CDBBA8] hover:text-[#F4EBDD]'
+                    }`}
+                  >
+                    {v === 'rail' ? 'Rail' : 'Grid'}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {brandProducts.length === 0 ? (
             <div className="glass-card p-12 text-center rounded-[28px] border-[#D4AF37]/25 text-[#CDBBA8]">
               No active drops currently listed for this brand.
             </div>
+          ) : shopView === 'rail' ? (
+            <BrandRail key={selectedBrand.id} brand={selectedBrand} products={brandProducts} />
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {brandProducts.map((product) => (
