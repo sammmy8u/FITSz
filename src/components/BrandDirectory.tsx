@@ -10,6 +10,7 @@ import {
   Instagram,
   ExternalLink,
   MessageCircle,
+  X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Brand } from '../types';
@@ -269,25 +270,53 @@ export const BrandDirectory: React.FC = () => {
         </p>
       </div>
 
-      {/* Search & Tier Filter Bar */}
-      <div className="glass-card p-4 rounded-[28px] border-[#D4AF37]/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-        {/* Search */}
-        <div className="flex items-center glass-pill px-4 py-2 border-[#D4AF37]/30 text-xs w-full sm:w-80">
-          <Search className="w-4 h-4 text-[#D4AF37] mr-2 shrink-0" />
+      {/* Search Bar at the Top */}
+      <div className="max-w-2xl mx-auto w-full space-y-2">
+        <div className="relative glass-card p-2 sm:p-2.5 rounded-full border-[#D4AF37]/35 shadow-xl flex items-center gap-3 transition-all duration-300 focus-within:border-[#D4AF37] focus-within:shadow-[0_0_25px_rgba(212,175,55,0.2)]">
+          <div className="w-10 h-10 rounded-full glass-pill border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37] shrink-0 ml-1">
+            <Search className="w-4 h-4" />
+          </div>
           <input
             type="text"
-            placeholder="Search brands, locations, aesthetics..."
+            placeholder="Search Nigerian brands by name (e.g. Severe Nature, WAF, Ashluxe)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent text-[#F4EBDD] placeholder-[#CDBBA8]/60 focus:outline-none"
+            className="flex-1 bg-transparent text-[#F4EBDD] placeholder-[#CDBBA8]/60 text-xs sm:text-sm font-medium focus:outline-none pr-1"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="w-8 h-8 rounded-full glass-pill border-white/10 flex items-center justify-center text-[#CDBBA8] hover:text-[#F4EBDD] hover:border-[#D4AF37]/50 transition-colors mr-1 shrink-0"
+              aria-label="Clear search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
-        {/* Tier Filters */}
-        <div className="flex items-center gap-2 overflow-x-auto text-xs w-full sm:w-auto">
+        {searchQuery.trim() && (
+          <div className="flex items-center justify-between px-4 text-xs text-[#CDBBA8]">
+            <span>
+              Showing <strong className="text-[#E8CB7A]">{filteredBrands.length}</strong> {filteredBrands.length === 1 ? 'brand' : 'brands'} matching "{searchQuery}"
+            </span>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="text-[#D4AF37] hover:text-[#E8CB7A] underline transition-colors"
+            >
+              Clear search
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Tier Filter Bar */}
+      <div className="glass-card p-3 sm:p-4 rounded-[28px] border-[#D4AF37]/30 flex items-center justify-center overflow-x-auto">
+        <div className="flex items-center gap-2 overflow-x-auto text-xs scrollbar-none py-0.5">
           <button
             onClick={() => setTierFilter('all')}
-            className={`px-4 py-2 rounded-full font-bold transition-all min-h-[40px] whitespace-nowrap ${
+            className={`px-4 py-2 rounded-full font-bold transition-all min-h-[38px] whitespace-nowrap ${
               tierFilter === 'all'
                 ? 'bg-gradient-to-r from-[#EFD78A] via-[#D4AF37] to-[#B08A25] text-[#1A0A0F]'
                 : 'glass-pill text-[#CDBBA8] hover:text-[#F4EBDD]'
@@ -297,7 +326,7 @@ export const BrandDirectory: React.FC = () => {
           </button>
           <button
             onClick={() => setTierFilter('established')}
-            className={`px-4 py-2 rounded-full font-bold transition-all min-h-[40px] whitespace-nowrap ${
+            className={`px-4 py-2 rounded-full font-bold transition-all min-h-[38px] whitespace-nowrap ${
               tierFilter === 'established'
                 ? 'bg-gradient-to-r from-[#EFD78A] via-[#D4AF37] to-[#B08A25] text-[#1A0A0F]'
                 : 'glass-pill text-[#CDBBA8] hover:text-[#F4EBDD]'
@@ -307,7 +336,7 @@ export const BrandDirectory: React.FC = () => {
           </button>
           <button
             onClick={() => setTierFilter('upcoming')}
-            className={`px-4 py-2 rounded-full font-bold transition-all min-h-[40px] whitespace-nowrap ${
+            className={`px-4 py-2 rounded-full font-bold transition-all min-h-[38px] whitespace-nowrap ${
               tierFilter === 'upcoming'
                 ? 'bg-gradient-to-r from-[#EFD78A] via-[#D4AF37] to-[#B08A25] text-[#1A0A0F]'
                 : 'glass-pill text-[#CDBBA8] hover:text-[#F4EBDD]'
@@ -317,7 +346,7 @@ export const BrandDirectory: React.FC = () => {
           </button>
           <button
             onClick={() => setTierFilter('atelier')}
-            className={`px-4 py-2 rounded-full font-bold transition-all min-h-[40px] whitespace-nowrap ${
+            className={`px-4 py-2 rounded-full font-bold transition-all min-h-[38px] whitespace-nowrap ${
               tierFilter === 'atelier'
                 ? 'bg-gradient-to-r from-[#EFD78A] via-[#D4AF37] to-[#B08A25] text-[#1A0A0F]'
                 : 'glass-pill text-[#CDBBA8] hover:text-[#F4EBDD]'
@@ -328,8 +357,33 @@ export const BrandDirectory: React.FC = () => {
         </div>
       </div>
 
-      {/* Grid of Featured-Style Brand Cards (matching PDF aesthetics) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      {/* Grid of Featured-Style Brand Cards or Empty State */}
+      {filteredBrands.length === 0 ? (
+        <div className="glass-card p-10 sm:p-14 text-center rounded-[32px] border-[#D4AF37]/25 space-y-4 max-w-lg mx-auto">
+          <div className="w-14 h-14 rounded-full glass-pill border-[#D4AF37]/40 flex items-center justify-center mx-auto text-[#D4AF37]">
+            <Search className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-serif font-bold text-lg text-[#F4EBDD]">No brands found</h3>
+            <p className="text-xs text-[#CDBBA8]">
+              {searchQuery.trim()
+                ? `We couldn't find any Nigerian fashion labels matching "${searchQuery}".`
+                : 'No brands currently match the selected tier.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setTierFilter('all');
+            }}
+            className="btn-gold px-6 py-2.5 text-xs font-bold"
+          >
+            Reset search & filters
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
         {filteredBrands.map((brand) => (
           <div
             key={brand.id}
@@ -409,6 +463,7 @@ export const BrandDirectory: React.FC = () => {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 };
