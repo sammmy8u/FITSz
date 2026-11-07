@@ -1,7 +1,7 @@
 import React from 'react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { GlowBackground } from './components/GlowBackground';
-import { Scene1Canvas } from './components/Scene1Canvas';
+import { HomeVideoBackground } from './components/HomeVideoBackground';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './components/HomePage';
 import { BuyerCatalog } from './components/BuyerCatalog';
@@ -41,8 +41,8 @@ const MainAppContent: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-[#0A0506] text-[#F4EBDD] font-sans flex flex-col selection:bg-[#D4AF37]/30 selection:text-white overflow-x-hidden">
-      {/* Background: Scene 1 Three.js 3D canvas on Home page only; Blurred Burgundy & Gold Glow Orbs on all other pages */}
-      {activeView === 'home' ? <Scene1Canvas /> : <GlowBackground />}
+      {/* Background: Scroll-driven video background on Home page; Blurred Burgundy & Gold Glow Orbs on all other pages */}
+      {activeView === 'home' ? <HomeVideoBackground /> : <GlowBackground />}
 
       {/* Floating Glass Pill Navigation Bar */}
       <Navbar />
